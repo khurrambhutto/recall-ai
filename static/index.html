@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecallAI - Active Study Dashboard</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #090a0f;
+            --card-bg: rgba(18, 22, 33, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-glow: rgba(59, 130, 246, 0.25);
+            --accent: #0d9488;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.06), transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            backdrop-filter: blur(12px);
+            background-color: rgba(9, 10, 15, 0.6);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(13, 148, 136, 0.1);
+            border: 1px solid rgba(13, 148, 136, 0.25);
+            color: #2dd4bf;
+            border-radius: 9999px;
+            font-weight: 600;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .desc-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .textarea-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            background: rgba(10, 12, 18, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        /* Focus state guidelines */
+        button:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        textarea:focus-visible {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background-color: rgba(59, 130, 246, 0.3);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            color: var(--text-muted);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            box-shadow: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+            color: #fff;
+        }
+
+        .sample-btn {
+            font-size: 0.8rem;
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: underline;
+            align-self: flex-start;
+            transition: color 0.2s ease;
+        }
+
+        .sample-btn:hover {
+            color: var(--accent);
+        }
+
+        /* Flashcard Container & Flipping */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: 100%;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            color: var(--text-muted);
+            gap: 1rem;
+            margin: auto 0;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        /* 3D card deck layout */
+        .card-carousel {
+            perspective: 1000px;
+            width: 100%;
+            height: 220px;
+            position: relative;
+        }
+
+        .flashcard-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-front {
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        .card-back {
+            background-color: #0f172a;
+            color: #f8fafc;
+            transform: rotateY(180deg);
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-tag.back-tag {
+            color: #38bdf8;
+        }
+
+        .card-content {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .card-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            font-style: italic;
+        }
+
+        .carousel-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .card-counter {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Grading section */
+        .grader-box {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border-top: 1px solid var(--card-border);
+            padding-top: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .grader-input {
+            width: 100%;
+            min-height: 80px;
+            background: rgba(10, 12, 18, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.75rem;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .grader-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        /* Grading Result styles */
+        .result-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: none; /* JS toggled */
+            flex-direction: column;
+            gap: 1rem;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .score-percentage {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .grade-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .grade-excellent {
+            background-color: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success);
+            color: #34d399;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .grade-good {
+            background-color: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--warning);
+            color: #fbbf24;
+        }
+
+        .grade-needs_improvement {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        .grade-incorrect {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: #f87171;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+
+        .meter-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border-left-color: #fff;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--card-border);
+            margin-top: auto;
+            backdrop-filter: blur(12px);
+            background-color: rgba(9, 10, 15, 0.4);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-delay: 0s !important;
+                animation-duration: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0s !important;
+                scroll-behavior: auto !important;
+            }
+            .flashcard-inner {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <h1 class="logo">
+                RecallAI <span class="logo-dot"></span>
+            </h1>
+            <div class="badge">Lab 10 Demonstration</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Column: Study Notes Input -->
+        <div class="glass-panel">
+            <div>
+                <h2><label for="notes-input">1. Study Material</label></h2>
+                <p class="desc-text" style="margin-top: 0.25rem;">Paste paragraphs of lecture notes, summaries, or concepts below. The T5 engine will process your notes to generate a smart Q&A set.</p>
+            </div>
+            
+            <button class="sample-btn" id="load-sample-btn">Load Machine Learning Sample Text</button>
+
+            <div class="textarea-container">
+                <textarea id="notes-input" placeholder="Paste your study paragraphs here (e.g., Artificial intelligence is transforming industries worldwide. From healthcare to transportation, AI systems are improving efficiency, reducing costs, and enabling new innovations…)" aria-label="Study notes or lecture paragraphs"></textarea>
+            </div>
+
+            <button id="generate-btn" class="btn">
+                <span>Generate Study Cards</span>
+            </button>
+        </div>
+
+        <!-- Right Column: Interactive Deck & AI Grader -->
+        <div class="glass-panel" id="right-panel">
+            <h2>2. Interactive Quiz</h2>
+            
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon" aria-hidden="true">📝</div>
+                <h3>No Flashcards Generated</h3>
+                <p class="desc-text">Enter study material in the left panel and click generate to load your active recall cards.</p>
+            </div>
+
+            <!-- Active Workspace -->
+            <div class="workspace" id="workspace" style="display: none;">
+                <!-- 3D Card Carousel -->
+                <div class="card-carousel">
+                    <div class="flashcard-inner" id="flashcard">
+                        <!-- Card Front -->
+                        <div class="card-face card-front">
+                            <div class="card-tag">
+                                <span>Question Card</span>
+                                <span style="font-size: 1rem;" aria-hidden="true">💡</span>
+                            </div>
+                            <div class="card-content" id="card-question-text">
+                                Explain the core concept or details relating to: “Machine learning”
+                            </div>
+                            <div class="card-hint">Click card to reveal expected summary answer</div>
+                        </div>
+                        
+                        <!-- Card Back -->
+                        <div class="card-face card-back">
+                            <div class="card-tag back-tag">
+                                <span>T5 Expected Answer</span>
+                                <span style="font-size: 1rem;" aria-hidden="true">🤖</span>
+                            </div>
+                            <div class="card-content" style="font-size: 0.95rem; font-weight: 400;" id="card-answer-text">
+                                T5 summary of the concept goes here.
+                            </div>
+                            <div class="card-hint">Click card to return to question</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carousel Controls -->
+                <div class="carousel-nav">
+                    <button class="nav-btn" id="prev-card-btn" disabled>&larr; Prev</button>
+                    <span class="card-counter" id="card-counter">Card 1 of 5</span>
+                    <button class="nav-btn" id="next-card-btn">Next &rarr;</button>
+                </div>
+
+                <!-- Grader Box -->
+                <div class="grader-box">
+                    <label for="grader-input" class="desc-text" style="font-weight: 500; color: #fff; display: block; margin-bottom: 0.5rem;">Type your recall answer here:</label>
+                    <textarea class="grader-input" id="grader-input" placeholder="Explain this concept in your own words based on your memory…" aria-label="Recall answer"></textarea>
+                    
+                    <div class="carousel-nav">
+                        <button class="btn btn-outline" id="flip-trigger-btn" style="flex: 1; margin-right: 0.5rem;">
+                            🔄 Reveal Expected
+                        </button>
+                        <button class="btn" id="grade-btn" style="flex: 1.5;">
+                            Submit for AI Grading
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grading Result Output -->
+                <div class="result-box" id="result-box" aria-live="polite">
+                    <div class="result-header">
+                        <div class="score-wrap">
+                            <span class="score-percentage" id="score-text">85.0%</span>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">Match</span>
+                        </div>
+                        <div class="grade-badge grade-excellent" id="grade-badge">Excellent</div>
+                    </div>
+
+                    <!-- Similarity Meter -->
+                    <div class="meter-container">
+                        <div class="meter-fill" id="meter-fill" style="background-color: var(--success);"></div>
+                    </div>
+
+                    <div class="feedback-text" id="feedback-text">
+                        Great job! Your answer matches the core content of the reference material perfectly.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        RecallAI Study Companion - Powered by Hugging Face T5-small & BERT-base-uncased
+    </footer>
+
+    <script>
+        // Sample text
+        const sampleText = `Artificial intelligence is transforming industries worldwide. From healthcare to transportation, AI systems are improving efficiency, reducing costs, and enabling new innovations.
+Machine learning is a subset of artificial intelligence that focuses on building systems that learn from data. By analyzing large datasets, machine learning algorithms can identify complex patterns and make predictions without being explicitly programmed.
+Natural language processing, or NLP, is the field of computer science dedicated to helping computers understand and interact with human language. Common applications of NLP include machine translation, sentiment analysis, and conversational chatbots.
+Neural networks are computing systems inspired by the structure of the human brain. They consist of layers of interconnected nodes that process inputs to perform classification and pattern recognition tasks, forming the foundation of modern deep learning.`;
+
+        // UI State
+        let flashcardsList = [];
+        let currentCardIndex = 0;
+
+        // Elements
+        const notesInput = document.getElementById('notes-input');
+        const loadSampleBtn = document.getElementById('load-sample-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const emptyState = document.getElementById('empty-state');
+        const workspace = document.getElementById('workspace');
+        const flashcardElement = document.getElementById('flashcard');
+        const cardQuestionText = document.getElementById('card-question-text');
+        const cardAnswerText = document.getElementById('card-answer-text');
+        const prevCardBtn = document.getElementById('prev-card-btn');
+        const nextCardBtn = document.getElementById('next-card-btn');
+        const cardCounter = document.getElementById('card-counter');
+        const graderInput = document.getElementById('grader-input');
+        const flipTriggerBtn = document.getElementById('flip-trigger-btn');
+        const gradeBtn = document.getElementById('grade-btn');
+        const resultBox = document.getElementById('result-box');
+        const scoreText = document.getElementById('score-text');
+        const gradeBadge = document.getElementById('grade-badge');
+        const meterFill = document.getElementById('meter-fill');
+        const feedbackText = document.getElementById('feedback-text');
+
+        // Load Sample Button
+        loadSampleBtn.addEventListener('click', () => {
+            notesInput.value = sampleText;
+        });
+
+        // Toggle Card Flip
+        flashcardElement.addEventListener('click', () => {
+            flashcardElement.classList.toggle('is-flipped');
+        });
+
+        flipTriggerBtn.addEventListener('click', () => {
+            flashcardElement.classList.toggle('is-flipped');
+        });
+
+        // Generate Flashcards
+        generateBtn.addEventListener('click', async () => {
+            const textContent = notesInput.value.trim();
+            if (!textContent) {
+                alert('Please enter some text in the study material field first.');
+                return;
+            }
+
+            // Set Loading state
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `<span class="spinner"></span> <span>Extracting Cards…</span>`;
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: textContent })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'Failed to generate flashcards.');
+                }
+
+                const data = await response.json();
+                flashcardsList = data.flashcards;
+                currentCardIndex = 0;
+
+                // Update UI workspace
+                if (flashcardsList.length > 0) {
+                    displayCard(currentCardIndex);
+                    emptyState.style.display = 'none';
+                    workspace.style.display = 'flex';
+                }
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+                console.error(err);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<span>Generate Study Cards</span>';
+            }
+        });
+
+        // Display current card details
+        function displayCard(index) {
+            const card = flashcardsList[index];
+            
+            // Reset flipped state to front
+            flashcardElement.classList.remove('is-flipped');
+            
+            // Set text
+            cardQuestionText.textContent = card.question;
+            cardAnswerText.textContent = card.reference;
+            
+            // Counter
+            cardCounter.textContent = `Card ${index + 1} of ${flashcardsList.length}`;
+            
+            // Nav buttons
+            prevCardBtn.disabled = index === 0;
+            nextCardBtn.disabled = index === flashcardsList.length - 1;
+            
+            // Reset grader input and result box
+            graderInput.value = '';
+            resultBox.style.display = 'none';
+            meterFill.style.width = '0%';
+        }
+
+        // Prev/Next Navigations
+        prevCardBtn.addEventListener('click', () => {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                displayCard(currentCardIndex);
+            }
+        });
+
+        nextCardBtn.addEventListener('click', () => {
+            if (currentCardIndex < flashcardsList.length - 1) {
+                currentCardIndex++;
+                displayCard(currentCardIndex);
+            }
+        });
+
+        // Submit for AI Grading
+        gradeBtn.addEventListener('click', async () => {
+            const userAnswer = graderInput.value.trim();
+            if (!userAnswer) {
+                alert('Please type an answer to grade.');
+                return;
+            }
+
+            const currentCard = flashcardsList[currentCardIndex];
+            
+            // Set Loading state
+            gradeBtn.disabled = true;
+            gradeBtn.innerHTML = `<span class="spinner"></span> <span>AI Grading…</span>`;
+
+            try {
+                const response = await fetch('/api/grade', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: currentCard.question,
+                        reference: currentCard.reference,
+                        user_answer: userAnswer
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'Grading request failed.');
+                }
+
+                const result = await response.json();
+                
+                // Show Result Box
+                resultBox.style.display = 'flex';
+                scoreText.textContent = `${result.score}%`;
+                feedbackText.textContent = result.feedback;
+                
+                // Update Grade Badge
+                gradeBadge.className = 'grade-badge'; // Reset classes
+                const normalizedGrade = result.grade.toLowerCase().replace(' ', '_');
+                gradeBadge.classList.add(`grade-${normalizedGrade}`);
+                gradeBadge.textContent = result.grade;
+                
+                // Update Meter fill and Color
+                meterFill.style.width = `${result.score}%`;
+                
+                let meterColor = 'var(--danger)';
+                if (result.score >= 85) {
+                    meterColor = 'var(--success)';
+                } else if (result.score >= 65) {
+                    meterColor = 'var(--warning)';
+                } else if (result.score >= 40) {
+                    meterColor = '#f87171'; // Red-orange
+                }
+                meterFill.style.backgroundColor = meterColor;
+
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+                console.error(err);
+            } finally {
+                gradeBtn.disabled = false;
+                gradeBtn.innerHTML = 'Submit for AI Grading';
+            }
+        });
+    </script>
+</body>
+</html>

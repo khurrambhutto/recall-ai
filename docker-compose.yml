@@ -1,0 +1,7 @@
+services:
+  recall-ai:
+    build: .
+    container_name: recall-ai-app
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
